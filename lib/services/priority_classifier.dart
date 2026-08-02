@@ -1,65 +1,58 @@
+/// Lightweight keyword-based classifier that scores an incident report's
+/// urgency, implementing the proposal's "AI-Powered Report Prioritization"
+/// module ("keyword-based NLP analysis... classifies reports into High,
+/// Medium, or Low priority"). Runs instantly and fully on-device — no model
+/// download or network call needed.
 class PriorityClassifier {
-  static const Map<String, int> _categoryScores = {
-    'Murder': 8,
-    'Snatching': 6,
-    'Robbery': 5,
-    'Harassment': 4,
-    'Corruption': 3,
-    'Traffic Violation': 2,
-    'Other': 1,
-  };
-
-  static const List<String> _highUrgencyKeywords = [
-    'knife', 'gun', 'weapon', 'armed', 'pistol', 'blood', 'bleeding',
-    'stab', 'shot', 'shoot', 'kill', 'murder', 'dying', 'unconscious',
-    'attack', 'attacking', 'assault', 'rape', 'kidnap', 'abduct',
-    'hostage', 'trapped', 'help me', 'save me', 'emergency',
+  static const List<String> _highCategories = [
+    'Murder',
+    'Robbery',
+    'Assault',
+    'Kidnapping',
+    'Domestic Violence',
+  ];
+  static const List<String> _mediumCategories = [
+    'Snatching',
+    'Harassment',
+    'Theft',
   ];
 
-  static const List<String> _timeSensitiveKeywords = [
-    'right now', 'happening now', 'currently', 'just now', 'moments ago',
-    'in progress', 'as we speak', 'this moment',
+  static const List<String> _highKeywords = [
+    'gun', 'weapon', 'knife', 'blood', 'unconscious', 'shot', 'stabbed',
+    'kidnap', 'trapped', 'fire', 'attacked', 'dying', 'life threat',
+    'bleeding', 'assault',
+  ];
+  static const List<String> _mediumKeywords = [
+    'threat', 'chase', 'following', 'scared', 'harass', 'stolen',
+    'broke in', 'suspicious', 'yelling',
   ];
 
-  static const List<String> _mediumUrgencyKeywords = [
-    'stole', 'stolen', 'robbed', 'threatened', 'threat', 'followed',
-    'following', 'chased', 'harass', 'groping', 'touched', 'inappropriate',
-    'broke in', 'broke into', 'break-in', 'snatched', 'mugged',
-  ];
-
-  static const List<String> _lowUrgencyKeywords = [
-    'noise', 'noisy', 'loud music', 'complaint', 'yesterday', 'last week',
-    'last month', 'a while ago', 'minor', 'parking', 'littering',
-    'suspicious behavior', 'concerned about',
-  ];
-
+  /// Returns 'High', 'Medium', or 'Low'.
   static String classify({
     required String category,
     required String title,
     required String description,
   }) {
-    int score = _categoryScores[category] ?? 1;
+    int score = 0;
+    final text = '$title $description'.toLowerCase();
 
-    final text = '${title.toLowerCase()} ${description.toLowerCase()}';
-
-    for (final keyword in _highUrgencyKeywords) {
-      if (text.contains(keyword)) score += 3;
+    if (_highCategories.contains(category)) {
+      score += 5;
+    } else if (_mediumCategories.contains(category)) {
+      score += 3;
+    } else {
+      score += 1;
     }
 
-    for (final keyword in _timeSensitiveKeywords) {
-      if (text.contains(keyword)) score += 2;
+    for (final kw in _highKeywords) {
+      if (text.contains(kw)) score += 3;
+    }
+    for (final kw in _mediumKeywords) {
+      if (text.contains(kw)) score += 1;
     }
 
-    for (final keyword in _mediumUrgencyKeywords) {
-      if (text.contains(keyword)) score += 1;
-    }
-
-    for (final keyword in _lowUrgencyKeywords) {
-      if (text.contains(keyword)) score -= 2;
-    }
-
-    if (score >= 7) return 'high';
-    if (score >= 3) return 'medium';
-    return 'low';
+    if (score >= 7) return 'High';
+    if (score >= 4) return 'Medium';
+    return 'Low';
   }
 }

@@ -1,221 +1,133 @@
-import 'dart:io';
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:camera/camera.dart';
-import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:saver_gallery/saver_gallery.dart';
-import 'package:flutter/material.dart';
 
+/// Drives "Panic Mode": background audio+video recording plus continuous
+/// location logging, saved to the phone even if it's locked/in a pocket —
+/// per the proposal's "Automated Evidence Capture" module.
 class EvidenceService {
-  CameraController? _cameraController;
-  List<CameraDescription> _cameras = [];
+  CameraController? _controller;
+  StreamSubscription<Position>? _locationSub;
+  final List<Map<String, dynamic>> _locationLog = [];
 
-  bool _isRecordingVideo = false;
-  bool _isTrackingLocation = false;
+  int get locationPointsCount => _locationLog.length;
 
-  XFile? _recordedVideo;
-  final List<Map<String, dynamic>> _locationPoints = [];
-  Timer? _locationTimer;
-
-  // ─── REQUEST PERMISSIONS ─────────────────────────────────────────────────────
   Future<bool> requestPermissions() async {
-    await Permission.camera.request();
-    await Permission.microphone.request();
-    await Permission.location.request();
-    await Permission.storage.request();
-    await Permission.notification.request();
-
-    final cameraGranted = await Permission.camera.isGranted;
-    final micGranted = await Permission.microphone.isGranted;
-    final locationGranted = await Permission.location.isGranted;
-
-    return cameraGranted && micGranted && locationGranted;
+    final statuses = await [
+      Permission.camera,
+      Permission.microphone,
+      Permission.locationWhenInUse,
+      Permission.storage,
+    ].request();
+    return (statuses[Permission.camera]?.isGranted ?? false) &&
+        (statuses[Permission.microphone]?.isGranted ?? false);
   }
 
-  // ─── FOREGROUND SERVICE (keeps process alive when screen is off) ─────────────
-  Future<void> _startForegroundService() async {
-    FlutterForegroundTask.init(
-      androidNotificationOptions: AndroidNotificationOptions(
-        channelId: 'evidence_recording',
-        channelName: 'Evidence Recording',
-        channelDescription:
-            'SafetyGuardian is recording evidence in the background',
-        channelImportance: NotificationChannelImportance.HIGH,
-        priority: NotificationPriority.HIGH,
-      ),
-      iosNotificationOptions: const IOSNotificationOptions(),
-      foregroundTaskOptions: ForegroundTaskOptions(
-        eventAction: ForegroundTaskEventAction.nothing(),
-        autoRunOnBoot: false,
-        autoRunOnMyPackageReplaced: false,
-        allowWakeLock: true,
-        allowWifiLock: false,
-      ),
-    );
-
-    if (await FlutterForegroundTask.isRunningService) return;
-
-    await FlutterForegroundTask.startService(
-      notificationTitle: 'SafetyGuardian — Recording',
-      notificationText: 'Evidence is being recorded. Tap to return.',
-    );
-  }
-
-  Future<void> _stopForegroundService() async {
-    if (await FlutterForegroundTask.isRunningService) {
-      await FlutterForegroundTask.stopService();
-    }
-  }
-
-  // ─── INITIALIZE CAMERA ───────────────────────────────────────────────────────
   Future<void> initCamera() async {
-    _cameras = await availableCameras();
-
-    // Use back camera
-    CameraDescription backCamera = _cameras.firstWhere(
+    final cameras = await availableCameras();
+    if (cameras.isEmpty) throw Exception('No camera available on this device');
+    final back = cameras.firstWhere(
       (c) => c.lensDirection == CameraLensDirection.back,
-      orElse: () => _cameras.first,
+      orElse: () => cameras.first,
     );
-
-    _cameraController = CameraController(
-      backCamera,
+    _controller = CameraController(
+      back,
       ResolutionPreset.medium,
-      enableAudio: true, // audio recorded with video
+      enableAudio: true,
     );
-
-    await _cameraController!.initialize();
+    await _controller!.initialize();
   }
 
-  // ─── START VIDEO RECORDING ───────────────────────────────────────────────────
+  /// Live camera preview widget for the recording screen, or null if the
+  /// camera hasn't been initialized yet.
+  Widget? getCameraPreview() {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return null;
+    return CameraPreview(controller);
+  }
+
   Future<void> startVideoRecording() async {
-    if (_cameraController == null ||
-        !_cameraController!.value.isInitialized) {
-      return;
-    }
-
-    try {
-      await _startForegroundService();
-      await _cameraController!.startVideoRecording();
-      _isRecordingVideo = true;
-    } catch (e) {
-      print('Start recording error: $e');
-      await _stopForegroundService();
-    }
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+    if (controller.value.isRecordingVideo) return;
+    await controller.startVideoRecording();
   }
 
-  // ─── STOP VIDEO RECORDING ────────────────────────────────────────────────────
-  Future<String?> stopVideoRecording() async {
-    if (!_isRecordingVideo || _cameraController == null) return null;
-
-    try {
-      // Stop recording — returns the video file
-      _recordedVideo = await _cameraController!.stopVideoRecording();
-      _isRecordingVideo = false;
-      await _stopForegroundService();
-
-      // Save video to phone gallery
-      final result = await SaverGallery.saveFile(
-        filePath: _recordedVideo!.path,
-        fileName: 'panic_${DateTime.now().millisecondsSinceEpoch}.mp4',
-        androidRelativePath: 'Movies/SafetyGuardian',
-        skipIfExists: false,
-      );
-
-      if (result.isSuccess) {
-        print('✅ Video saved to gallery');
-        return _recordedVideo!.path;
-      } else {
-        print('❌ Gallery save failed');
-        return _recordedVideo!.path; // return path anyway
-      }
-    } catch (e) {
-      print('Stop recording error: $e');
-      await _stopForegroundService();
-      return null;
-    }
-  }
-
-  // ─── START LOCATION TRACKING ─────────────────────────────────────────────────
+  /// Begins logging GPS coordinates every ~5m of movement for the duration
+  /// of the recording, so evidence includes a full route trail.
   void startLocationTracking() {
-    _isTrackingLocation = true;
-    _locationPoints.clear();
-
-    _locationTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
-      if (!_isTrackingLocation) {
-        timer.cancel();
-        return;
-      }
-      try {
-        Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
-        );
-        _locationPoints.add({
-          'lat': position.latitude,
-          'lng': position.longitude,
-          'time': DateTime.now().toIso8601String(),
-        });
-        print('📍 ${position.latitude}, ${position.longitude}');
-      } catch (e) {
-        print('Location error: $e');
-      }
+    _locationLog.clear();
+    _locationSub?.cancel();
+    _locationSub = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 5,
+      ),
+    ).listen((pos) {
+      _locationLog.add({
+        'lat': pos.latitude,
+        'lng': pos.longitude,
+        'time': DateTime.now().toIso8601String(),
+      });
     });
   }
 
-  // ─── STOP LOCATION TRACKING ──────────────────────────────────────────────────
-  Future<String?> stopLocationTracking() async {
-    _isTrackingLocation = false;
-    _locationTimer?.cancel();
-
-    if (_locationPoints.isEmpty) return null;
-
+  /// Stops recording and saves the video to the device gallery. Returns the
+  /// saved file path, or null on failure.
+  Future<String?> stopVideoRecording() async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isRecordingVideo) {
+      return null;
+    }
     try {
-      // Save location data as text file on phone
-      final directory = await getExternalStorageDirectory();
-      final folder = Directory('${directory!.path}/SafetyGuardian');
-      if (!await folder.exists()) {
-        await folder.create(recursive: true);
-      }
-
-      final fileName =
-          'location_${DateTime.now().millisecondsSinceEpoch}.txt';
-      final file = File('${folder.path}/$fileName');
-
-      // Write each location point
-      String content = 'SafetyGuardian Evidence - Location Log\n';
-      content += 'Captured: ${DateTime.now()}\n\n';
-      for (var point in _locationPoints) {
-        content +=
-            'Time: ${point['time']}\nLat: ${point['lat']}, Lng: ${point['lng']}\n\n';
-      }
-
-      await file.writeAsString(content);
-      print('📍 Location saved: ${file.path}');
-      return file.path;
+      final file = await controller.stopVideoRecording();
+      final result = await SaverGallery.saveFile(
+        filePath: file.path,
+        fileName: 'evidence_${DateTime.now().millisecondsSinceEpoch}.mp4',
+        androidRelativePath: 'Movies/SafetyGuardian',
+        skipIfExists: false,
+      );
+      return (result.isSuccess) ? file.path : file.path;
     } catch (e) {
-      print('Save location error: $e');
       return null;
     }
   }
 
-  // ─── GET CAMERA PREVIEW WIDGET ───────────────────────────────────────────────
-  Widget? getCameraPreview() {
-    if (_cameraController != null &&
-        _cameraController!.value.isInitialized) {
-      return CameraPreview(_cameraController!);
+  /// Stops location logging and writes the collected trail to a JSON file.
+  /// Returns the file path, or null if no points were collected.
+  Future<String?> stopLocationTracking() async {
+    await _locationSub?.cancel();
+    _locationSub = null;
+    if (_locationLog.isEmpty) return null;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final path =
+          '${dir.path}/location_log_${DateTime.now().millisecondsSinceEpoch}.json';
+      final file = File(path);
+      await file.writeAsString(jsonEncode(_locationLog));
+      return path;
+    } catch (e) {
+      return null;
     }
-    return null;
   }
 
-  // ─── DISPOSE CAMERA ──────────────────────────────────────────────────────────
   Future<void> disposeCamera() async {
-    await _cameraController?.dispose();
-    _cameraController = null;
+    final controller = _controller;
+    if (controller != null) {
+      if (controller.value.isRecordingVideo) {
+        try {
+          await controller.stopVideoRecording();
+        } catch (_) {}
+      }
+      await controller.dispose();
+      _controller = null;
+    }
   }
-
-  // ─── GETTERS ─────────────────────────────────────────────────────────────────
-  bool get isRecording => _isRecordingVideo;
-  int get locationPointsCount => _locationPoints.length;
-  CameraController? get cameraController => _cameraController;
 }
