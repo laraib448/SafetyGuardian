@@ -21,7 +21,7 @@ class _LegalResourceHubScreenState extends State<LegalResourceHubScreen>
   String _selectedCategory = 'All';
 
   // Chatbot messages
-  List<Map<String, dynamic>> _chatMessages = [
+  final List<Map<String, dynamic>> _chatMessages = [
     {
       'sender': 'bot',
       'message': 'Hello! I\'m your legal assistant. How can I help you today?',
@@ -594,7 +594,7 @@ class _LegalResourceHubScreenState extends State<LegalResourceHubScreen>
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withOpacity(0.7)],
+                    colors: [Colors.transparent, Colors.black.withValues(alpha: 0.7)],
                   ),
                 ),
               ),
@@ -694,7 +694,7 @@ class _LegalResourceHubScreenState extends State<LegalResourceHubScreen>
                                 end: Alignment.bottomCenter,
                                 colors: [
                                   Colors.transparent,
-                                  Colors.black.withOpacity(0.5),
+                                  Colors.black.withValues(alpha: 0.5),
                                 ],
                               ),
                             ),
@@ -866,7 +866,7 @@ class _LegalResourceHubScreenState extends State<LegalResourceHubScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF2563EB).withOpacity(0.1),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.1),
             border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
           ),
           child: Row(
@@ -958,7 +958,7 @@ class _LegalResourceHubScreenState extends State<LegalResourceHubScreen>
                           radius: 16,
                           backgroundColor: const Color(
                             0xFF2563EB,
-                          ).withOpacity(0.1),
+                          ).withValues(alpha: 0.1),
                           child: const Icon(
                             Iconsax.cpu,
                             size: 14,
@@ -1050,7 +1050,7 @@ class _LegalResourceHubScreenState extends State<LegalResourceHubScreen>
             color: Colors.white,
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
+                color: Colors.grey.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, -5),
               ),
@@ -1292,7 +1292,7 @@ class _LegalResourceHubScreenState extends State<LegalResourceHubScreen>
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF2563EB).withOpacity(0.1),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: const Color(0xFF2563EB), size: 16),

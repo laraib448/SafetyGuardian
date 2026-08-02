@@ -31,7 +31,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
   double _soundLevel = 0.0;
   double _movementIntensity = 0.0;
   String _currentActivity = 'Stationary';
-  List<String> _recentAlerts = [];
+  final List<String> _recentAlerts = [];
 
   // Real accelerometer stream + state to prevent dialog spam
   StreamSubscription<AccelerometerEvent>? _accelSub;
@@ -313,7 +313,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF2563EB).withOpacity(0.1),
+                  const Color(0xFF2563EB).withValues(alpha: 0.1),
                   Colors.white,
                 ],
               ),
@@ -348,8 +348,8 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
                                       color: _isDetectionActive
-                                          ? Colors.red.withOpacity(0.2)
-                                          : Colors.grey.withOpacity(0.2),
+                                          ? Colors.red.withValues(alpha: 0.2)
+                                          : Colors.grey.withValues(alpha: 0.2),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
@@ -415,7 +415,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
                                   _stopSensorMonitoring();
                                 }
                               },
-                              activeColor: Colors.green,
+                              activeThumbColor: Colors.green,
                             ),
                           ],
                         ),
@@ -523,7 +523,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
                                     _isLocationTracking = value;
                                   });
                                 },
-                                activeColor: Colors.green,
+                                activeThumbColor: Colors.green,
                               ),
                             ],
                           ),
@@ -882,7 +882,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -892,7 +892,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: color, size: 20),
@@ -929,7 +929,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: value,
-            backgroundColor: color.withOpacity(0.2),
+            backgroundColor: color.withValues(alpha: 0.2),
             valueColor: AlwaysStoppedAnimation<Color>(
               value > 0.7 ? Colors.red : color,
             ),
@@ -950,7 +950,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -961,7 +961,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
+              color: color.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
@@ -1037,7 +1037,7 @@ class _DistressDetectionScreenState extends State<DistressDetectionScreen>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF2563EB).withOpacity(0.1),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: const Color(0xFF2563EB)),

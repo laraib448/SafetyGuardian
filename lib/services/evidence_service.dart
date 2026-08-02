@@ -16,7 +16,7 @@ class EvidenceService {
   bool _isTrackingLocation = false;
 
   XFile? _recordedVideo;
-  List<Map<String, dynamic>> _locationPoints = [];
+  final List<Map<String, dynamic>> _locationPoints = [];
   Timer? _locationTimer;
 
   // ─── REQUEST PERMISSIONS ─────────────────────────────────────────────────────

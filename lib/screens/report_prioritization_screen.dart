@@ -25,7 +25,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
   int _resolvedReports = 0;
   
   // Sample reports data
-  List<Map<String, dynamic>> _reports = [
+  final List<Map<String, dynamic>> _reports = [
     {
       'id': 'RPT001',
       'title': 'Armed Robbery at Bank',
@@ -213,7 +213,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: _getPriorityColor(report['priority']).withOpacity(0.1),
+                color: _getPriorityColor(report['priority']).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -437,7 +437,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
                     });
                   },
                   backgroundColor: Colors.grey.shade100,
-                  selectedColor: const Color(0xFF2563EB).withOpacity(0.2),
+                  selectedColor: const Color(0xFF2563EB).withValues(alpha: 0.2),
                   checkmarkColor: const Color(0xFF2563EB),
                   labelStyle: TextStyle(
                     color: _selectedFilter == filter
@@ -498,7 +498,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: _getPriorityColor(report['priority']).withOpacity(0.1),
+                                  color: _getPriorityColor(report['priority']).withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(
@@ -550,10 +550,10 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: _getPriorityColor(report['priority']).withOpacity(0.1),
+                                  color: _getPriorityColor(report['priority']).withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: _getPriorityColor(report['priority']).withOpacity(0.3),
+                                    color: _getPriorityColor(report['priority']).withValues(alpha: 0.3),
                                   ),
                                 ),
                                 child: Row(
@@ -918,9 +918,9 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -971,7 +971,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
         const SizedBox(height: 6),
         LinearProgressIndicator(
           value: percentage,
-          backgroundColor: color.withOpacity(0.2),
+          backgroundColor: color.withValues(alpha: 0.2),
           valueColor: AlwaysStoppedAnimation<Color>(color),
           minHeight: 8,
           borderRadius: BorderRadius.circular(4),
@@ -989,7 +989,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
             width: 30,
             height: 30,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Center(
@@ -1015,7 +1015,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
@@ -1043,7 +1043,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF2563EB).withOpacity(0.1),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: const Color(0xFF2563EB), size: 20),
@@ -1092,7 +1092,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
+                    color: color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(icon, color: color, size: 16),
@@ -1151,7 +1151,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
         const SizedBox(height: 4),
         LinearProgressIndicator(
           value: value,
-          backgroundColor: color.withOpacity(0.2),
+          backgroundColor: color.withValues(alpha: 0.2),
           valueColor: AlwaysStoppedAnimation<Color>(color),
           minHeight: 4,
           borderRadius: BorderRadius.circular(2),
@@ -1169,7 +1169,7 @@ class _ReportPrioritizationScreenState extends State<ReportPrioritizationScreen>
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Center(

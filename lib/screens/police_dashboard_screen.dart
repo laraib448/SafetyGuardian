@@ -19,7 +19,7 @@ class _PoliceDashboardScreenState extends State<PoliceDashboardScreen> {
         backgroundColor: Colors.black,
         child: GestureDetector(
           onTap: () => Navigator.pop(context),
-          child: Container(
+          child: SizedBox(
             width: double.infinity,
             height: double.infinity,
             child: InteractiveViewer(

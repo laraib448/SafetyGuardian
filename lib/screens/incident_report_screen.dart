@@ -50,7 +50,7 @@ class _IncidentReportScreenState extends State<IncidentReportScreen> {
   }
 
   final StorageService _storage = StorageService();
-  bool _isUploading = false;
+  final bool _isUploading = false;
   // Controllers
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
@@ -63,7 +63,7 @@ class _IncidentReportScreenState extends State<IncidentReportScreen> {
   String? _selectedCategory;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
-  List<XFile> _selectedImages = [];
+  final List<XFile> _selectedImages = [];
   XFile? _verificationSelfie;
   String? _selfieStatus;
   bool _isAnonymous = false;
@@ -156,7 +156,7 @@ class _IncidentReportScreenState extends State<IncidentReportScreen> {
   // Pick images from gallery
   Future<void> _pickImages() async {
     try {
-      final List<XFile>? images = await _picker.pickMultiImage(
+      final List<XFile> images = await _picker.pickMultiImage(
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 80,
@@ -425,7 +425,7 @@ class _IncidentReportScreenState extends State<IncidentReportScreen> {
                             _isAnonymous = value;
                           });
                         },
-                        activeColor: const Color(0xFF2563EB),
+                        activeThumbColor: const Color(0xFF2563EB),
                       ),
                     ],
                   ),
@@ -1007,7 +1007,7 @@ class _IncidentReportScreenState extends State<IncidentReportScreen> {
           // Loading overlay
           if (_isLoading)
             Container(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               child: const Center(
                 child: Card(
                   elevation: 10,

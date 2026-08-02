@@ -102,7 +102,7 @@ class SosService {
     // blocks the direct call (typical for emergency numbers on stock builds),
     // fall back to opening the dialer with the number pre-filled.
     try {
-      await directCaller.makePhoneCall(phoneNumber);
+      directCaller.makePhoneCall(phoneNumber);
       print('📞 Auto-calling: $phoneNumber');
     } catch (e) {
       print('❌ Auto-call failed for $phoneNumber: $e — falling back to dialer');

@@ -295,7 +295,7 @@ class _EmergencySOSScreenState extends State<EmergencySOSScreen>
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  color: Colors.white.withOpacity(0.95),
+                  color: Colors.white.withValues(alpha: 0.95),
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
@@ -305,7 +305,7 @@ class _EmergencySOSScreenState extends State<EmergencySOSScreen>
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: _statusColor.withOpacity(0.2),
+                                color: _statusColor.withValues(alpha: 0.2),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -400,7 +400,7 @@ class _EmergencySOSScreenState extends State<EmergencySOSScreen>
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.red.withOpacity(0.5),
+                                  color: Colors.red.withValues(alpha: 0.5),
                                   blurRadius: 30,
                                   spreadRadius: 10,
                                 ),
@@ -606,7 +606,7 @@ class _EmergencySOSScreenState extends State<EmergencySOSScreen>
           // Loading overlay during emergency
           if (_isCalling)
             Container(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               child: const Center(
                 child: Card(
                   elevation: 10,
@@ -650,7 +650,7 @@ class _EmergencySOSScreenState extends State<EmergencySOSScreen>
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, color: color),

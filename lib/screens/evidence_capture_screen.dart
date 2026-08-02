@@ -30,7 +30,7 @@ class _EvidenceCaptureScreenState extends State<EvidenceCaptureScreen>
   Timer? _recordingTimer;
 
   // Saved evidence list (local files)
-  List<Map<String, dynamic>> _savedEvidence = [];
+  final List<Map<String, dynamic>> _savedEvidence = [];
 
   @override
   void initState() {
@@ -190,8 +190,8 @@ class _EvidenceCaptureScreenState extends State<EvidenceCaptureScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              (_isRecording ? Colors.red : const Color(0xFF2563EB)).withOpacity(
-                0.1,
+              (_isRecording ? Colors.red : const Color(0xFF2563EB)).withValues(
+                alpha: 0.1,
               ),
               Colors.white,
             ],
@@ -271,7 +271,7 @@ class _EvidenceCaptureScreenState extends State<EvidenceCaptureScreen>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: statusColor.withOpacity(0.15),
+                color: statusColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(statusIcon, color: statusColor, size: 28),
@@ -346,7 +346,7 @@ class _EvidenceCaptureScreenState extends State<EvidenceCaptureScreen>
                                 : _isRecording
                                 ? Colors.green
                                 : Colors.red)
-                            .withOpacity(0.4),
+                            .withValues(alpha: 0.4),
                     blurRadius: 30,
                     spreadRadius: 10,
                   ),
@@ -455,7 +455,7 @@ class _EvidenceCaptureScreenState extends State<EvidenceCaptureScreen>
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
+            color: color.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: color, size: 22),
