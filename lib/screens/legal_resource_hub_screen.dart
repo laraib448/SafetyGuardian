@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import '../widgets/custom_button.dart';
 
 class LegalResourceHubScreen extends StatefulWidget {
   const LegalResourceHubScreen({super.key});

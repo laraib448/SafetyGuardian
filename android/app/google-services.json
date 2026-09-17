@@ -12,7 +12,20 @@
           "package_name": "com.example.safety_guardian"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "281872993452-d13uchvke5dngisb12he14h7qg84mnan.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.safety_guardian",
+            "certificate_hash": "9159358ecb5add9ba141b27b9b488334aa4b6acf"
+          }
+        },
+        {
+          "client_id": "281872993452-hbqq0r5fgji72ap9qepbupvkafj9e6gp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDDRourswh7y4rzVxDkDkvOHDhI4LXjQi0"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "281872993452-hbqq0r5fgji72ap9qepbupvkafj9e6gp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
